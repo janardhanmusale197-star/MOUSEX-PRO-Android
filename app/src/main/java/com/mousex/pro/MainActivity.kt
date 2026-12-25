@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.view.MotionEvent
 import androidx.compose.ui.input.pointer.pointerInteropFilter
+import androidx.compose.ui.ExperimentalComposeUiApi
 
 private val Background = Color(0xFF080D16)
 private val Panel = Color(0xFF151F2E)
@@ -138,7 +139,7 @@ fun DashboardScreen(
         )
     }
 }
-
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun MouseMappingScreen(onBack: () -> Unit) {
     var detectedButton by remember {
@@ -198,6 +199,38 @@ fun MouseMappingScreen(onBack: () -> Unit) {
 
         Button(onClick = onBack) {
             Text("BACK TO HOME")
+        }
+    }
+}
+@Composable
+fun DashboardCard(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 10.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = Panel)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                title,
+                color = White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                subtitle,
+                color = Color.LightGray,
+                fontSize = 12.sp
+            )
         }
     }
 }
