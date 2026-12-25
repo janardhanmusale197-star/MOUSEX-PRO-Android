@@ -152,40 +152,30 @@ fun MouseMappingScreen(onBack: () -> Unit) {
             .background(Background)
             .padding(20.dp)
             .pointerInteropFilter { event ->
-                if (
-                    event.action == MotionEvent.ACTION_DOWN ||
-                    event.action == MotionEvent.ACTION_BUTTON_PRESS
-                ) {
+                if (event.action == MotionEvent.ACTION_BUTTON_PRESS) {
                     detectedButton = when (event.actionButton) {
                         MotionEvent.BUTTON_PRIMARY -> "LEFT CLICK"
                         MotionEvent.BUTTON_SECONDARY -> "RIGHT CLICK"
                         MotionEvent.BUTTON_TERTIARY -> "MIDDLE CLICK"
-                        else -> "MOUSE INPUT DETECTED"
+                        MotionEvent.BUTTON_BACK -> "BACK BUTTON"
+                        MotionEvent.BUTTON_FORWARD -> "FORWARD BUTTON"
+                        else -> "BUTTON CODE: ${event.actionButton}"
                     }
                 }
                 true
             }
     ) {
-        Text(
-            "MOUSE MAPPING",
-            color = Neon,
-            fontSize = 25.sp,
-            fontWeight = FontWeight.ExtraBold
-        )
+        Text("MOUSE MAPPING", color = Neon, fontSize = 25.sp)
 
         Spacer(modifier = Modifier.height(25.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = Panel
-            )
+            colors = CardDefaults.cardColors(containerColor = Panel)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Text("MOUSE DETECTION", color = Neon)
-
                 Spacer(modifier = Modifier.height(15.dp))
-
                 Text(
                     detectedButton,
                     color = White,
@@ -196,7 +186,6 @@ fun MouseMappingScreen(onBack: () -> Unit) {
         }
 
         Spacer(modifier = Modifier.height(25.dp))
-
         Button(onClick = onBack) {
             Text("BACK TO HOME")
         }
@@ -226,11 +215,7 @@ fun DashboardCard(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
-                subtitle,
-                color = Color.LightGray,
-                fontSize = 12.sp
-            )
+            Text(subtitle, color = Color.LightGray, fontSize = 12.sp)
         }
     }
 }
