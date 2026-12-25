@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mousex_background">#080D16</color>
+    <color name="mousex_primary">#20D9FF</color>
+    <color name="mousex_panel">#151F2E</color>
+    <color name="mousex_white">#FFFFFF</color>
+</resources>
