@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.view.MotionEvent
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 
 private val Background = Color(0xFF080D16)
 private val Panel = Color(0xFF151F2E)
@@ -138,45 +140,30 @@ fun DashboardScreen(
 }
 
 @Composable
-fun DashboardCard(
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 10.dp)
-            .clickable { onClick() },
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Panel)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                title,
-                color = White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                subtitle,
-                color = Color.LightGray,
-                fontSize = 12.sp
-            )
-        }
-    }
-}
-
-@Composable
 fun MouseMappingScreen(onBack: () -> Unit) {
+    var detectedButton by remember {
+        mutableStateOf("Waiting for mouse input...")
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Background)
             .padding(20.dp)
+            .pointerInteropFilter { event ->
+                if (
+                    event.action == MotionEvent.ACTION_DOWN ||
+                    event.action == MotionEvent.ACTION_BUTTON_PRESS
+                ) {
+                    detectedButton = when (event.actionButton) {
+                        MotionEvent.BUTTON_PRIMARY -> "LEFT CLICK"
+                        MotionEvent.BUTTON_SECONDARY -> "RIGHT CLICK"
+                        MotionEvent.BUTTON_TERTIARY -> "MIDDLE CLICK"
+                        else -> "MOUSE INPUT DETECTED"
+                    }
+                }
+                true
+            }
     ) {
         Text(
             "MOUSE MAPPING",
@@ -185,55 +172,32 @@ fun MouseMappingScreen(onBack: () -> Unit) {
             fontWeight = FontWeight.ExtraBold
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text(
-            "Configure your gaming mouse controls",
-            color = Color.LightGray,
-            fontSize = 13.sp
-        )
-
         Spacer(modifier = Modifier.height(25.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Panel)
+            colors = CardDefaults.cardColors(
+                containerColor = Panel
+            )
         ) {
-            Column(
-                modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(15.dp)
-            ) {
-                Text("MOUSE BUTTONS", color = Neon)
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text("MOUSE DETECTION", color = Neon)
 
-                MappingItem("Left Click", "Not Assigned")
-                MappingItem("Right Click", "Not Assigned")
-                MappingItem("Middle Click", "Not Assigned")
-                MappingItem("Mouse Side Button 1", "Not Assigned")
-                MappingItem("Mouse Side Button 2", "Not Assigned")
+                Spacer(modifier = Modifier.height(15.dp))
+
+                Text(
+                    detectedButton,
+                    color = White,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
         Spacer(modifier = Modifier.height(25.dp))
 
-        Button(
-            onClick = onBack,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Neon,
-                contentColor = Color.Black
-            )
-        ) {
+        Button(onClick = onBack) {
             Text("BACK TO HOME")
         }
-    }
-}
-
-@Composable
-fun MappingItem(title: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(title, color = White, fontSize = 13.sp)
-        Text(value, color = Neon, fontSize = 12.sp)
     }
 }
