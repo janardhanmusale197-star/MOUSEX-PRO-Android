@@ -5,7 +5,7 @@
         android:allowBackup="true"
         android:label="MOUSEX PRO"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MouseXPro"
+                android:theme="@style/Theme.MouseXPro">
 
         <activity
             android:name=".MainActivity"
