@@ -143,7 +143,7 @@ fun DashboardScreen(
 @Composable
 fun MouseMappingScreen(onBack: () -> Unit) {
     var detectedButton by remember {
-        mutableStateOf("Waiting for mouse input...")
+        mutableStateOf("Waiting for input...")
     }
 
     Column(
@@ -152,21 +152,15 @@ fun MouseMappingScreen(onBack: () -> Unit) {
             .background(Background)
             .padding(20.dp)
             .pointerInteropFilter { event ->
-                if (event.action == MotionEvent.ACTION_BUTTON_PRESS) {
-                    detectedButton = when (event.actionButton) {
-                        MotionEvent.BUTTON_PRIMARY -> "LEFT CLICK"
-                        MotionEvent.BUTTON_SECONDARY -> "RIGHT CLICK"
-                        MotionEvent.BUTTON_TERTIARY -> "MIDDLE CLICK"
-                        MotionEvent.BUTTON_BACK -> "BACK BUTTON"
-                        MotionEvent.BUTTON_FORWARD -> "FORWARD BUTTON"
-                        else -> "BUTTON CODE: ${event.actionButton}"
-                    }
-                }
+                detectedButton =
+                    "Action: ${event.actionMasked}\n" +
+                    "Button: ${event.actionButton}\n" +
+                    "State: ${event.buttonState}\n" +
+                    "Source: ${event.source}"
                 true
             }
     ) {
         Text("MOUSE MAPPING", color = Neon, fontSize = 25.sp)
-
         Spacer(modifier = Modifier.height(25.dp))
 
         Card(
@@ -174,13 +168,12 @@ fun MouseMappingScreen(onBack: () -> Unit) {
             colors = CardDefaults.cardColors(containerColor = Panel)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text("MOUSE DETECTION", color = Neon)
+                Text("INPUT DIAGNOSTIC", color = Neon)
                 Spacer(modifier = Modifier.height(15.dp))
                 Text(
                     detectedButton,
                     color = White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    fontSize = 16.sp
                 )
             }
         }
@@ -188,34 +181,6 @@ fun MouseMappingScreen(onBack: () -> Unit) {
         Spacer(modifier = Modifier.height(25.dp))
         Button(onClick = onBack) {
             Text("BACK TO HOME")
-        }
-    }
-}
-@Composable
-fun DashboardCard(
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 10.dp)
-            .clickable { onClick() },
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Panel)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                title,
-                color = White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(subtitle, color = Color.LightGray, fontSize = 12.sp)
         }
     }
 }
