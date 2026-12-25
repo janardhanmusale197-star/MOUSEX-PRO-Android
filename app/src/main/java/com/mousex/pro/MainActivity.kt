@@ -1,9 +1,11 @@
+
 package com.mousex.pro
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -24,116 +26,129 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MouseXDashboard()
+            MouseXApp()
         }
     }
 }
 
 @Composable
-fun MouseXDashboard() {
+fun MouseXApp() {
+    var currentScreen by remember { mutableStateOf("home") }
     var connected by remember { mutableStateOf(false) }
 
     MaterialTheme {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Background)
-                .padding(20.dp)
-        ) {
-            Text(
-                text = "MOUSEX PRO",
-                color = Neon,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
-
-            Text(
-                text = "NEXT GENERATION GAMING CONTROL",
-                color = Color.LightGray,
-                fontSize = 10.sp
-            )
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Panel
-                )
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        "DEVICE STATUS",
-                        color = Neon,
-                        fontSize = 13.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        if (connected) "DEVICE CONNECTED"
-                        else "NO DEVICE CONNECTED",
-                        color = White,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Button(
-                        onClick = { connected = !connected },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Neon,
-                            contentColor = Color.Black
-                        )
-                    ) {
-                        Text(
-                            if (connected) "Disconnect"
-                            else "Connect Device"
-                        )
-                    }
-                }
+        if (currentScreen == "mapping") {
+            MouseMappingScreen {
+                currentScreen = "home"
             }
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-            Text(
-                "GAMING CONTROL",
-                color = Neon,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            DashboardCard("Mouse Mapping", "Configure mouse controls")
-            DashboardCard("Keyboard Mapping", "Customize keyboard keys")
-            DashboardCard("Sensitivity", "Adjust mouse sensitivity")
-            DashboardCard("Game Profiles", "Manage gaming layouts")
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Text(
-                "MOUSEX PRO  •  VERSION 1.0",
-                color = Color.Gray,
-                fontSize = 11.sp,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
+        } else {
+            DashboardScreen(
+                connected = connected,
+                onConnect = { connected = !connected },
+                onMapping = { currentScreen = "mapping" }
             )
         }
     }
 }
 
 @Composable
-fun DashboardCard(title: String, subtitle: String) {
+fun DashboardScreen(
+    connected: Boolean,
+    onConnect: () -> Unit,
+    onMapping: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Background)
+            .padding(20.dp)
+    ) {
+        Text(
+            "MOUSEX PRO",
+            color = Neon,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+
+        Text(
+            "NEXT GENERATION GAMING CONTROL",
+            color = Color.LightGray,
+            fontSize = 10.sp
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Panel)
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text("DEVICE STATUS", color = Neon)
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    if (connected) "DEVICE CONNECTED"
+                    else "NO DEVICE CONNECTED",
+                    color = White,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Button(
+                    onClick = onConnect,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Neon,
+                        contentColor = Color.Black
+                    )
+                ) {
+                    Text(if (connected) "Disconnect" else "Connect Device")
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(22.dp))
+
+        Text(
+            "GAMING CONTROL",
+            color = Neon,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        DashboardCard("Mouse Mapping", "Configure mouse controls", onMapping)
+        DashboardCard("Keyboard Mapping", "Customize keyboard keys") {}
+        DashboardCard("Sensitivity", "Adjust mouse sensitivity") {}
+        DashboardCard("Game Profiles", "Manage gaming layouts") {}
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        Text(
+            "MOUSEX PRO • VERSION 1.0",
+            color = Color.Gray,
+            fontSize = 11.sp,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+    }
+}
+
+@Composable
+fun DashboardCard(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 10.dp),
+            .padding(bottom = 10.dp)
+            .clickable { onClick() },
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Panel
-        )
+        colors = CardDefaults.cardColors(containerColor = Panel)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -142,12 +157,82 @@ fun DashboardCard(title: String, subtitle: String) {
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
+
             Spacer(modifier = Modifier.height(4.dp))
+
             Text(
                 subtitle,
                 color = Color.LightGray,
                 fontSize = 12.sp
             )
         }
+    }
+}
+
+@Composable
+fun MouseMappingScreen(onBack: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Background)
+            .padding(20.dp)
+    ) {
+        Text(
+            "MOUSE MAPPING",
+            color = Neon,
+            fontSize = 25.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            "Configure your gaming mouse controls",
+            color = Color.LightGray,
+            fontSize = 13.sp
+        )
+
+        Spacer(modifier = Modifier.height(25.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Panel)
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(15.dp)
+            ) {
+                Text("MOUSE BUTTONS", color = Neon)
+
+                MappingItem("Left Click", "Not Assigned")
+                MappingItem("Right Click", "Not Assigned")
+                MappingItem("Middle Click", "Not Assigned")
+                MappingItem("Mouse Side Button 1", "Not Assigned")
+                MappingItem("Mouse Side Button 2", "Not Assigned")
+            }
+        }
+
+        Spacer(modifier = Modifier.height(25.dp))
+
+        Button(
+            onClick = onBack,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Neon,
+                contentColor = Color.Black
+            )
+        ) {
+            Text("BACK TO HOME")
+        }
+    }
+}
+
+@Composable
+fun MappingItem(title: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(title, color = White, fontSize = 13.sp)
+        Text(value, color = Neon, fontSize = 12.sp)
     }
 }
